@@ -3,10 +3,11 @@ import React, { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useAuthListener } from '@/hooks/useAuth';
 import { useAuthStore } from '@/stores/authStore';
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { WelcomeSplash } from '@/components/ui/WelcomeSplash';
 import { colors } from '@/constants/theme';
 
 const queryClient = new QueryClient({
@@ -23,6 +24,14 @@ function AuthGate() {
   useAuthListener();
 
   useEffect(() => {
+    console.log('[gate]', {
+      loading,
+      hasSession: !!session,
+      hasProfile: !!profile,
+      role: profile?.role,
+      segment: segments[0],
+    });
+
     if (loading) return;
 
     const inAuth = segments[0] === '(auth)';
@@ -35,6 +44,7 @@ function AuthGate() {
     if (!profile) return;
 
     const role = profile.role;
+    console.log('[gate] routing role:', role, 'inAuth:', inAuth);
 
     if (role === 'admin') {
       if (segments[0] !== '(admin)') router.replace('/(admin)/dashboard');
@@ -54,11 +64,14 @@ function AuthGate() {
       return;
     }
 
-    // user role
-    if (inAuth) router.replace('/(user)/home');
+    // user role — route home from the auth screens or the bare root index
+    // ('/' yields an empty segments array at runtime), but leave shared
+    // top-level routes (notifications, chat, errand detail, etc.) alone so the
+    // user isn't yanked out of them.
+    if (inAuth || !segments[0]) router.replace('/(user)/home');
   }, [session, profile, driverProfile, loading]);
 
-  if (loading) return <LoadingSpinner fullScreen />;
+  if (loading) return <WelcomeSplash />;
 
   return null;
 }
@@ -66,22 +79,24 @@ function AuthGate() {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" backgroundColor={colors.white} />
-        <AuthGate />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(user)" />
-          <Stack.Screen name="(driver)" />
-          <Stack.Screen name="(admin)" />
-          <Stack.Screen name="offer/[errandId]" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="chat/[deliveryId]" />
-          <Stack.Screen name="driver/[driverId]" />
-          <Stack.Screen name="errand/[errandId]" />
-          <Stack.Screen name="notifications" />
-          <Stack.Screen name="review/[deliveryId]" options={{ presentation: 'modal' }} />
-        </Stack>
-      </QueryClientProvider>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <QueryClientProvider client={queryClient}>
+          <StatusBar style="dark" />
+          <AuthGate />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(user)" />
+            <Stack.Screen name="(driver)" />
+            <Stack.Screen name="(admin)" />
+            <Stack.Screen name="offer/[errandId]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="chat/[deliveryId]" />
+            <Stack.Screen name="driver/[driverId]" />
+            <Stack.Screen name="errand/[errandId]" />
+            <Stack.Screen name="notifications" />
+            <Stack.Screen name="review/[deliveryId]" options={{ presentation: 'modal' }} />
+          </Stack>
+        </QueryClientProvider>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

@@ -3,11 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ import { ErrandCard } from '@/components/errand/ErrandCard';
 import { Card } from '@/components/ui/Card';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { Avatar } from '@/components/ui/Avatar';
+import { SendyLogo } from '@/components/ui/SendyLogo';
 import { fetchUserErrands } from '@/lib/api/errands';
 import { fetchActiveDelivery } from '@/lib/api/trips';
 import { useAuthStore } from '@/stores/authStore';
@@ -46,6 +47,10 @@ export default function UserHomeScreen() {
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
       >
+        <View style={{ marginBottom: spacing.lg }}>
+          <SendyLogo width={92} height={28} />
+        </View>
+
         {/* Header */}
         <View style={styles.header}>
           <View>

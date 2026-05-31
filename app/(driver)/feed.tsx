@@ -3,13 +3,13 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   FlatList,
   TouchableOpacity,
   Switch,
   RefreshControl,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -17,6 +17,7 @@ import { ErrandCard } from '@/components/errand/ErrandCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { Avatar } from '@/components/ui/Avatar';
+import { SendyLogo } from '@/components/ui/SendyLogo';
 import { Badge } from '@/components/ui/Badge';
 import { fetchOpenErrands } from '@/lib/api/errands';
 import { updateDriverAvailability } from '@/lib/api/drivers';
@@ -51,6 +52,10 @@ export default function DriverFeedScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md }}>
+        <SendyLogo width={92} height={28} />
+      </View>
+
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>

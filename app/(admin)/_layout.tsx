@@ -7,7 +7,7 @@ export default function AdminLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.gray[900],
+        tabBarActiveTintColor: colors.white,
         tabBarInactiveTintColor: colors.gray[400],
         tabBarStyle: {
           backgroundColor: colors.gray[900],
@@ -20,8 +20,6 @@ export default function AdminLayout() {
           fontWeight: '600',
           color: colors.white,
         },
-        tabBarActiveTintColor: colors.white,
-        tabBarInactiveTintColor: colors.gray[400],
       }}
     >
       <Tabs.Screen

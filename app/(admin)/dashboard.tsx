@@ -3,12 +3,12 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   RefreshControl,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
@@ -81,12 +81,12 @@ export default function AdminDashboardScreen() {
         <View style={styles.revenueBanner}>
           <View>
             <Text style={styles.revenueLabel}>Revenue Today</Text>
-            <Text style={styles.revenueValue}>${stats?.revenue_today.toFixed(2) ?? '0.00'}</Text>
+            <Text style={styles.revenueValue}>${stats?.revenue_today?.toFixed(2) ?? '0.00'}</Text>
           </View>
           <View style={styles.revenueDivider} />
           <View>
             <Text style={styles.revenueLabel}>Total Revenue</Text>
-            <Text style={styles.revenueValue}>${stats?.revenue_total.toFixed(2) ?? '0.00'}</Text>
+            <Text style={styles.revenueValue}>${stats?.revenue_total?.toFixed(2) ?? '0.00'}</Text>
           </View>
           <TouchableOpacity
             style={styles.revenueBtn}

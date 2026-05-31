@@ -3,12 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   ScrollView,
   RefreshControl,
 } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
@@ -76,46 +75,20 @@ export default function AdminMapScreen() {
 
       {view === 'map' ? (
         <View style={styles.mapContainer}>
-          <MapView
-            style={styles.map}
-            provider={PROVIDER_GOOGLE}
-            initialRegion={{ latitude: 40.7128, longitude: -74.0060, latitudeDelta: 0.15, longitudeDelta: 0.15 }}
-          >
-            {driversWithLocation.map((delivery) => (
-              <Marker
-                key={delivery.id}
-                coordinate={{ latitude: delivery.driver_lat!, longitude: delivery.driver_lng! }}
-                onPress={() => setSelectedDelivery(delivery)}
-              >
-                <View style={[styles.driverPin, selectedDelivery?.id === delivery.id && styles.driverPinSelected]}>
-                  <Ionicons name="car" size={14} color={colors.white} />
-                </View>
-              </Marker>
-            ))}
-          </MapView>
-
-          {selectedDelivery && (
-            <View style={styles.deliveryPopup}>
-              <View style={styles.popupHeader}>
-                <Text style={styles.popupCode}>#{selectedDelivery.tracking_code}</Text>
-                <TouchableOpacity onPress={() => setSelectedDelivery(null)}>
-                  <Ionicons name="close" size={18} color={colors.gray[600]} />
-                </TouchableOpacity>
-              </View>
-              <Badge label={getStatusLabel(selectedDelivery.status)} variant={getStatusBadgeVariant(selectedDelivery.status)} />
-              <Text style={styles.popupRoute} numberOfLines={1}>
-                {selectedDelivery.errand?.pickup_address}
-              </Text>
-              <Text style={styles.popupArrow}>↓</Text>
-              <Text style={styles.popupRoute} numberOfLines={1}>
-                {selectedDelivery.errand?.delivery_address}
-              </Text>
-              <View style={styles.popupFooter}>
-                <Text style={styles.popupDriver}>Driver: {selectedDelivery.driver?.full_name}</Text>
-                <Text style={styles.popupPrice}>${selectedDelivery.agreed_price.toFixed(2)}</Text>
-              </View>
-            </View>
-          )}
+          <View style={styles.mapPlaceholder}>
+            <Ionicons name="map-outline" size={48} color={colors.gray[500]} />
+            <Text style={styles.mapPlaceholderTitle}>Live Driver Map</Text>
+            <Text style={styles.mapPlaceholderSub}>
+              {driversWithLocation.length > 0
+                ? `${driversWithLocation.length} active driver${driversWithLocation.length > 1 ? 's' : ''} on the road`
+                : 'No active drivers right now'}
+            </Text>
+            <Text style={styles.mapPlaceholderNote}>Map view available in development build</Text>
+          </View>
+          <TouchableOpacity style={styles.switchToList} onPress={() => setView('list')}>
+            <Ionicons name="list" size={16} color={colors.white} />
+            <Text style={styles.switchToListText}>View as list</Text>
+          </TouchableOpacity>
         </View>
       ) : (
         <ScrollView
@@ -183,26 +156,12 @@ const styles = StyleSheet.create({
   statDot: { width: 8, height: 8, borderRadius: 4 },
   statChipText: { fontSize: fontSize.xs, fontWeight: '600', color: colors.gray[300] },
   mapContainer: { flex: 1, position: 'relative' },
-  map: { flex: 1 },
-  driverPin: { backgroundColor: colors.primary, borderRadius: 14, padding: 5, borderWidth: 2, borderColor: colors.white },
-  driverPinSelected: { backgroundColor: colors.accent, transform: [{ scale: 1.2 }] },
-  deliveryPopup: {
-    position: 'absolute',
-    bottom: spacing.lg,
-    left: spacing.lg,
-    right: spacing.lg,
-    backgroundColor: colors.white,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    ...require('@/constants/theme').shadow.lg,
-  },
-  popupHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  popupCode: { fontSize: fontSize.md, fontWeight: '800', color: colors.text, fontFamily: 'monospace' },
-  popupRoute: { fontSize: fontSize.sm, color: colors.textSecondary, marginTop: spacing.xs },
-  popupArrow: { fontSize: fontSize.xs, color: colors.gray[400], marginLeft: spacing.xs },
-  popupFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
-  popupDriver: { fontSize: fontSize.sm, color: colors.textSecondary },
-  popupPrice: { fontSize: fontSize.md, fontWeight: '700', color: colors.success },
+  mapPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.xl },
+  mapPlaceholderTitle: { fontSize: fontSize.lg, fontWeight: '700', color: colors.gray[300] },
+  mapPlaceholderSub: { fontSize: fontSize.sm, color: colors.gray[400], textAlign: 'center' },
+  mapPlaceholderNote: { fontSize: fontSize.xs, color: colors.gray[600], marginTop: spacing.xs },
+  switchToList: { position: 'absolute', bottom: spacing.xl, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.full },
+  switchToListText: { fontSize: fontSize.sm, fontWeight: '600', color: colors.white },
   list: { padding: spacing.lg, paddingBottom: spacing.xxxl },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxxl, gap: spacing.md },
   emptyText: { fontSize: fontSize.base, color: colors.gray[500] },

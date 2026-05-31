@@ -8,10 +8,12 @@ interface AuthState {
   profile: Profile | null;
   driverProfile: DriverProfile | null;
   loading: boolean;
+  authError: string | null;
   setSession: (session: Session | null) => void;
   setProfile: (profile: Profile | null) => void;
   setDriverProfile: (dp: DriverProfile | null) => void;
   setLoading: (loading: boolean) => void;
+  setAuthError: (error: string | null) => void;
   loadProfile: (userId: string) => Promise<void>;
   signOut: () => Promise<void>;
   role: UserRole | null;
@@ -22,6 +24,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   profile: null,
   driverProfile: null,
   loading: true,
+  authError: null,
 
   get role() {
     return get().profile?.role ?? null;
@@ -31,31 +34,74 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setProfile: (profile) => set({ profile }),
   setDriverProfile: (driverProfile) => set({ driverProfile }),
   setLoading: (loading) => set({ loading }),
+  setAuthError: (authError) => set({ authError }),
 
   loadProfile: async (userId: string) => {
-    const { data: profile } = await supabase
+    // maybeSingle() returns data:null (no error) when the row is missing,
+    // letting us distinguish "no profile" from a real query/RLS failure.
+    let { data: profile, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
 
-    if (profile) {
-      set({ profile });
+    if (error) {
+      console.error('[auth] loadProfile failed:', error);
+      set({ profile: null, authError: `Couldn't load your profile: ${error.message}` });
+      return;
+    }
 
-      if (profile.role === 'driver') {
-        const { data: dp } = await supabase
-          .from('driver_profiles')
-          .select('*')
-          .eq('id', userId)
-          .maybeSingle();
+    if (!profile) {
+      // The profile row is normally created by a DB trigger at signup. If it's
+      // missing (trigger not installed, account created elsewhere, etc.),
+      // recreate it from the auth user's metadata so the user isn't locked out.
+      console.warn('[auth] no profile row; attempting self-heal for', userId);
+      const { data: { user } } = await supabase.auth.getUser();
+      const meta = (user?.user_metadata ?? {}) as { full_name?: string; phone?: string; role?: string };
 
-        set({ driverProfile: dp });
+      const { data: inserted, error: insertError } = await supabase
+        .from('profiles')
+        .insert({
+          id: userId,
+          full_name: meta.full_name ?? null,
+          phone: meta.phone ?? null,
+          role: meta.role ?? 'user',
+        })
+        .select('*')
+        .maybeSingle();
+
+      if (insertError || !inserted) {
+        console.error('[auth] profile self-heal failed:', insertError);
+        set({
+          profile: null,
+          authError:
+            "Your account has no profile and one couldn't be created automatically. " +
+            'Make sure the database migrations have been applied, then try again.',
+        });
+        return;
       }
+      profile = inserted;
+    }
+
+    set({ profile, authError: null });
+
+    if (profile.role === 'driver') {
+      const { data: dp, error: dpError } = await supabase
+        .from('driver_profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (dpError) {
+        console.error('[auth] loadProfile (driver) failed:', dpError);
+      }
+      set({ driverProfile: dp ?? null });
     }
   },
 
   signOut: async () => {
-    await supabase.auth.signOut();
-    set({ session: null, profile: null, driverProfile: null });
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error('[auth] signOut failed:', error);
+    set({ session: null, profile: null, driverProfile: null, authError: null });
   },
 }));

@@ -1,40 +1,53 @@
+// Sendy brand colors
 export const colors = {
-  primary: '#0EA5E9',
-  primaryDark: '#0369A1',
-  primaryLight: '#BAE6FD',
-  accent: '#F97316',
-  accentLight: '#FED7AA',
-  success: '#16A34A',
-  successLight: '#DCFCE7',
+  // Brand primaries
+  primary: '#D96727',       // Sendy orange
+  primaryDark: '#B5531E',   // darker orange
+  primaryLight: '#FFE4CC',  // light orange tint
+
+  // Driver / green theme
+  accent: '#398040',        // Sendy forest green
+  accentLight: '#D8E6D3',   // sage green (website secondary bg)
+
+  // Semantic
+  success: '#398040',
+  successLight: '#D8E6D3',
   warning: '#D97706',
   warningLight: '#FEF3C7',
   error: '#DC2626',
   errorLight: '#FEE2E2',
-  background: '#F8FAFC',
+
+  // Surfaces
+  background: '#F5EFE6',    // Sendy cream
   card: '#FFFFFF',
-  border: '#E2E8F0',
-  text: '#0F172A',
-  textSecondary: '#64748B',
+  border: '#C5D4C0',
+
+  // Text
+  text: '#1A1A1A',          // Sendy dark
+  textSecondary: '#4A4A4A',
   textMuted: '#94A3B8',
   white: '#FFFFFF',
   black: '#000000',
+
+  // Neutral scale
   gray: {
-    50: '#F8FAFC',
-    100: '#F1F5F9',
-    200: '#E2E8F0',
-    300: '#CBD5E1',
-    400: '#94A3B8',
-    500: '#64748B',
-    600: '#475569',
-    700: '#334155',
-    800: '#1E293B',
-    900: '#0F172A',
+    50: '#F5EFE6',
+    100: '#EDE5DA',
+    200: '#C5D4C0',
+    300: '#A8B8A2',
+    400: '#7A9273',
+    500: '#4A4A4A',
+    600: '#3A3A3A',
+    700: '#2A2A2A',
+    800: '#1E1E1E',
+    900: '#1A1A1A',
   },
+
   tabBar: {
-    active: '#0EA5E9',
+    active: '#D96727',
     inactive: '#94A3B8',
     background: '#FFFFFF',
-    border: '#E2E8F0',
+    border: '#C5D4C0',
   },
 };
 
@@ -94,10 +107,10 @@ export const shadow = {
 };
 
 export const ERRAND_CATEGORIES = [
-  { id: 'package_delivery', label: 'Package Delivery', icon: 'cube', color: '#0EA5E9' },
+  { id: 'package_delivery', label: 'Package Delivery', icon: 'cube', color: '#D96727' },
   { id: 'personal_errand', label: 'Personal Errand', icon: 'walk', color: '#8B5CF6' },
-  { id: 'grocery_run', label: 'Grocery Run', icon: 'basket', color: '#16A34A' },
-  { id: 'airport_trip', label: 'Airport Trip', icon: 'airplane', color: '#F97316' },
+  { id: 'grocery_run', label: 'Grocery Run', icon: 'basket', color: '#398040' },
+  { id: 'airport_trip', label: 'Airport Trip', icon: 'airplane', color: '#D97706' },
   { id: 'moving', label: 'Moving Help', icon: 'home', color: '#DC2626' },
   { id: 'other', label: 'Other', icon: 'ellipsis-horizontal', color: '#64748B' },
 ] as const;

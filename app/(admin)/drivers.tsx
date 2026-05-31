@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   FlatList,
   TouchableOpacity,
   RefreshControl,
@@ -13,6 +12,7 @@ import {
   Image,
   TextInput,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
@@ -55,7 +55,8 @@ export default function AdminDriversScreen() {
     onError: (err: any) => Alert.alert('Error', err.message),
   });
 
-  const vehicle = (dp: DriverProfile) => VEHICLE_TYPES.find(v => v.id === dp.vehicle_type);
+  const vehicle = (dp: DriverProfile | null | undefined) =>
+    dp ? VEHICLE_TYPES.find(v => v.id === dp.vehicle_type) : undefined;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -132,7 +133,7 @@ export default function AdminDriversScreen() {
 
               <View style={styles.infoGrid}>
                 {[
-                  { label: 'Vehicle', value: `${vehicle(selected!)?.label ?? 'N/A'}` },
+                  { label: 'Vehicle', value: `${vehicle(selected)?.label ?? 'N/A'}` },
                   { label: 'Plate', value: selected?.license_plate ?? 'N/A' },
                   { label: 'Rating', value: `${selected?.rating_avg?.toFixed(1) ?? '0.0'} ⭐` },
                   { label: 'Trips', value: String(selected?.total_trips ?? 0) },

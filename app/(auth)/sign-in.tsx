@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   Alert,
   TouchableOpacity,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
 import { supabase } from '@/lib/supabase';
+import { useAuthStore } from '@/stores/authStore';
 import { colors, spacing, fontSize } from '@/constants/theme';
 
 export default function SignInScreen() {
@@ -20,17 +22,42 @@ export default function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const { authError, setAuthError } = useAuthStore();
+
+  // Sign-in itself can succeed while loading the profile fails (missing row,
+  // RLS, network). Those surface via authError instead of the call below.
+  useEffect(() => {
+    if (authError) {
+      Alert.alert('Sign In Problem', authError);
+      setAuthError(null);
+    }
+  }, [authError]);
 
   const handleSignIn = async () => {
-    if (!email || !password) {
-      Alert.alert('Error', 'Please enter your email and password');
+    if (!email.trim() || !password) {
+      Alert.alert('Missing Information', 'Please enter your email and password.');
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) Alert.alert('Sign In Failed', error.message);
-    // Auth listener in _layout.tsx handles redirect
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        Alert.alert('Sign In Failed', error.message);
+      }
+      // On success the auth listener loads the profile and AuthGate redirects;
+      // any profile-load failure is reported through the authError effect above.
+    } catch (e: any) {
+      console.error('[auth] signIn threw:', e);
+      Alert.alert(
+        'Sign In Failed',
+        e?.message ?? 'Something went wrong. Check your connection and try again.'
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleForgotPassword = async () => {
@@ -51,8 +78,8 @@ export default function SignInScreen() {
         </TouchableOpacity>
 
         <View style={styles.header}>
-          <View style={styles.logoCircle}>
-            <Ionicons name="navigate-circle" size={40} color={colors.primary} />
+          <View style={styles.logoMark}>
+            <WelcomeVideo size={120} />
           </View>
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.subtitle}>Sign in to your Sendy account</Text>
@@ -100,7 +127,7 @@ const styles = StyleSheet.create({
   container: { padding: spacing.xl, paddingBottom: spacing.xxxl },
   back: { marginBottom: spacing.lg, alignSelf: 'flex-start' },
   header: { alignItems: 'center', marginBottom: spacing.xl },
-  logoCircle: { width: 72, height: 72, borderRadius: 18, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+  logoMark: { marginBottom: spacing.md },
   title: { fontSize: fontSize.xxl, fontWeight: '800', color: colors.text, marginBottom: spacing.xs },
   subtitle: { fontSize: fontSize.base, color: colors.textSecondary },
   form: {},

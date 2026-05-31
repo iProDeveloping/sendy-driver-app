@@ -3,10 +3,10 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
@@ -80,80 +80,77 @@ export default function TrackingScreen() {
         </View>
       </View>
 
-      <ScrollView>
-        <TrackingMap delivery={mergedDelivery as Delivery} height={260} />
+      <TrackingMap delivery={mergedDelivery as Delivery} height={260} />
+      <ScrollView contentContainerStyle={styles.scroll}>
+        {/* Status */}
+        <Badge
+          label={getStatusLabel(mergedDelivery.status ?? 'accepted')}
+          variant={getStatusBadgeVariant(mergedDelivery.status ?? 'accepted')}
+        />
 
-        <ScrollView contentContainerStyle={styles.scroll}>
-          {/* Status */}
-          <Badge
-            label={getStatusLabel(mergedDelivery.status ?? 'accepted')}
-            variant={getStatusBadgeVariant(mergedDelivery.status ?? 'accepted')}
-          />
-
-          {/* Timeline */}
-          <Card style={styles.timeline}>
-            {STATUS_STEPS.map((step, i) => {
-              const done = i <= currentStatusIndex;
-              const active = i === currentStatusIndex;
-              return (
-                <View key={step.status} style={styles.timelineRow}>
-                  <View style={[styles.timelineDot, done && styles.timelineDotDone, active && styles.timelineDotActive]}>
-                    <Ionicons name={step.icon as any} size={12} color={done ? colors.white : colors.gray[400]} />
-                  </View>
-                  {i < STATUS_STEPS.length - 1 && (
-                    <View style={[styles.timelineLine, i < currentStatusIndex && styles.timelineLineDone]} />
-                  )}
-                  <Text style={[styles.timelineLabel, done && styles.timelineLabelDone, active && styles.timelineLabelActive]}>
-                    {step.label}
-                  </Text>
+        {/* Timeline */}
+        <Card style={styles.timeline}>
+          {STATUS_STEPS.map((step, i) => {
+            const done = i <= currentStatusIndex;
+            const active = i === currentStatusIndex;
+            return (
+              <View key={step.status} style={styles.timelineRow}>
+                <View style={[styles.timelineDot, done && styles.timelineDotDone, active && styles.timelineDotActive]}>
+                  <Ionicons name={step.icon as any} size={12} color={done ? colors.white : colors.gray[400]} />
                 </View>
-              );
-            })}
-          </Card>
-
-          {/* Driver */}
-          {driver && (
-            <Card style={styles.driverCard}>
-              <Text style={styles.cardTitle}>Your Driver</Text>
-              <View style={styles.driverRow}>
-                <Avatar uri={driverProfile?.profile_photo_url ?? driver.avatar_url} name={driver.full_name} size={52} />
-                <View style={styles.driverInfo}>
-                  <Text style={styles.driverName}>{driver.full_name}</Text>
-                  <RatingStars rating={driverProfile?.rating_avg ?? 0} size={14} />
-                  <Text style={styles.driverSub}>{driverProfile?.total_trips ?? 0} trips completed</Text>
-                </View>
-                <TouchableOpacity style={styles.callBtn} onPress={() => {}}>
-                  <Ionicons name="call" size={20} color={colors.primary} />
-                </TouchableOpacity>
+                {i < STATUS_STEPS.length - 1 && (
+                  <View style={[styles.timelineLine, i < currentStatusIndex && styles.timelineLineDone]} />
+                )}
+                <Text style={[styles.timelineLabel, done && styles.timelineLabelDone, active && styles.timelineLabelActive]}>
+                  {step.label}
+                </Text>
               </View>
-            </Card>
-          )}
+            );
+          })}
+        </Card>
 
-          {/* Route */}
-          <Card style={styles.routeCard}>
-            <View style={styles.routeRow}>
-              <Ionicons name="radio-button-on" size={16} color={colors.primary} />
-              <Text style={styles.routeText} numberOfLines={2}>{activeDelivery.errand?.pickup_address}</Text>
-            </View>
-            <View style={styles.routeArrow}>
-              <View style={styles.routeLine} />
-              <Ionicons name="arrow-down" size={16} color={colors.gray[400]} />
-            </View>
-            <View style={styles.routeRow}>
-              <Ionicons name="location" size={16} color={colors.error} />
-              <Text style={styles.routeText} numberOfLines={2}>{activeDelivery.errand?.delivery_address}</Text>
+        {/* Driver */}
+        {driver && (
+          <Card style={styles.driverCard}>
+            <Text style={styles.cardTitle}>Your Driver</Text>
+            <View style={styles.driverRow}>
+              <Avatar uri={driverProfile?.profile_photo_url ?? driver.avatar_url} name={driver.full_name} size={52} />
+              <View style={styles.driverInfo}>
+                <Text style={styles.driverName}>{driver.full_name}</Text>
+                <RatingStars rating={driverProfile?.rating_avg ?? 0} size={14} />
+                <Text style={styles.driverSub}>{driverProfile?.total_trips ?? 0} trips completed</Text>
+              </View>
+              <TouchableOpacity style={styles.callBtn} onPress={() => {}}>
+                <Ionicons name="call" size={20} color={colors.primary} />
+              </TouchableOpacity>
             </View>
           </Card>
+        )}
 
-          {/* Chat Button */}
-          <TouchableOpacity
-            style={styles.chatBtn}
-            onPress={() => router.push(`/chat/${activeDelivery.id}` as any)}
-          >
-            <Ionicons name="chatbubble-ellipses" size={20} color={colors.white} />
-            <Text style={styles.chatBtnText}>Chat with Driver</Text>
-          </TouchableOpacity>
-        </ScrollView>
+        {/* Route */}
+        <Card style={styles.routeCard}>
+          <View style={styles.routeRow}>
+            <Ionicons name="radio-button-on" size={16} color={colors.primary} />
+            <Text style={styles.routeText} numberOfLines={2}>{activeDelivery.errand?.pickup_address}</Text>
+          </View>
+          <View style={styles.routeArrow}>
+            <View style={styles.routeLine} />
+            <Ionicons name="arrow-down" size={16} color={colors.gray[400]} />
+          </View>
+          <View style={styles.routeRow}>
+            <Ionicons name="location" size={16} color={colors.error} />
+            <Text style={styles.routeText} numberOfLines={2}>{activeDelivery.errand?.delivery_address}</Text>
+          </View>
+        </Card>
+
+        {/* Chat Button */}
+        <TouchableOpacity
+          style={styles.chatBtn}
+          onPress={() => router.push(`/chat/${activeDelivery.id}` as any)}
+        >
+          <Ionicons name="chatbubble-ellipses" size={20} color={colors.white} />
+          <Text style={styles.chatBtnText}>Chat with Driver</Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );

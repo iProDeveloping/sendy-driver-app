@@ -3,15 +3,16 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   Alert,
   TouchableOpacity,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
 import { supabase } from '@/lib/supabase';
 import { colors, spacing, fontSize } from '@/constants/theme';
 
@@ -77,12 +78,8 @@ export default function SignUpScreen() {
         </TouchableOpacity>
 
         <View style={styles.header}>
-          <View style={[styles.badge, { backgroundColor: isDriver ? colors.accentLight : colors.primaryLight }]}>
-            <Ionicons
-              name={isDriver ? 'car' : 'bag-handle'}
-              size={24}
-              color={isDriver ? colors.accent : colors.primary}
-            />
+          <View style={styles.logoMark}>
+            <WelcomeVideo size={96} />
           </View>
           <Text style={styles.title}>Create Account</Text>
           <Text style={styles.subtitle}>
@@ -166,7 +163,7 @@ const styles = StyleSheet.create({
   container: { padding: spacing.xl, paddingBottom: spacing.xxxl },
   back: { marginBottom: spacing.lg, alignSelf: 'flex-start' },
   header: { alignItems: 'center', marginBottom: spacing.xl },
-  badge: { width: 64, height: 64, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+  logoMark: { marginBottom: spacing.md },
   title: { fontSize: fontSize.xxl, fontWeight: '800', color: colors.text, marginBottom: spacing.xs },
   subtitle: { fontSize: fontSize.base, color: colors.textSecondary },
   form: { gap: spacing.xs },

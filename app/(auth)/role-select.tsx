@@ -4,11 +4,12 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   Image,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
 import { colors, spacing, radius, fontSize, shadow } from '@/constants/theme';
 
 const ROLES = [
@@ -37,8 +38,8 @@ export default function RoleSelectScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.logo}>
-          <View style={styles.logoCircle}>
-            <Ionicons name="navigate-circle" size={48} color={colors.primary} />
+          <View style={styles.logoMark}>
+            <WelcomeVideo size={140} />
           </View>
           <Text style={styles.brand}>Sendy</Text>
           <Text style={styles.tagline}>Fast, reliable deliveries on-demand</Text>
@@ -79,15 +80,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, padding: spacing.xl, justifyContent: 'center' },
   logo: { alignItems: 'center', marginBottom: spacing.xxxl },
-  logoCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-  },
+  logoMark: { marginBottom: spacing.md },
   brand: { fontSize: 36, fontWeight: '800', color: colors.text, letterSpacing: -1 },
   tagline: { fontSize: fontSize.base, color: colors.textSecondary, marginTop: spacing.xs },
   cards: { gap: spacing.md, marginBottom: spacing.xxxl },

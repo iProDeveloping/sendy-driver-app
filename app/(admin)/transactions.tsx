@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   FlatList,
   TouchableOpacity,
   RefreshControl,
@@ -11,6 +10,7 @@ import {
   Modal,
   ScrollView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
@@ -69,11 +69,11 @@ export default function AdminTransactionsScreen() {
       <View style={styles.summaryRow}>
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>Total Revenue</Text>
-          <Text style={styles.summaryValue}>${stats?.revenue_total.toFixed(2) ?? '0.00'}</Text>
+          <Text style={styles.summaryValue}>${stats?.revenue_total?.toFixed(2) ?? '0.00'}</Text>
         </View>
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>Today</Text>
-          <Text style={[styles.summaryValue, { color: colors.success }]}>${stats?.revenue_today.toFixed(2) ?? '0.00'}</Text>
+          <Text style={[styles.summaryValue, { color: colors.success }]}>${stats?.revenue_today?.toFixed(2) ?? '0.00'}</Text>
         </View>
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>Filtered Fees</Text>

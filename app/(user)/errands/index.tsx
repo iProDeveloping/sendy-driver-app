@@ -3,11 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   FlatList,
   TouchableOpacity,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { ErrandCard } from '@/components/errand/ErrandCard';
@@ -25,7 +25,7 @@ const FILTERS: { label: string; statuses: ErrandStatus[] }[] = [
   { label: 'All', statuses: [] },
 ];
 
-export default function ErrrandsScreen() {
+export default function ErrandsScreen() {
   const router = useRouter();
   const { profile } = useAuthStore();
   const [filter, setFilter] = useState(0);
