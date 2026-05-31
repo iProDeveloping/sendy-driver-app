@@ -14,7 +14,8 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
 import { supabase } from '@/lib/supabase';
-import { colors, spacing, fontSize } from '@/constants/theme';
+import { notify } from '@/lib/api/notifications';
+import { colors, spacing, fontSize, fonts } from '@/constants/theme';
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -55,6 +56,18 @@ export default function SignUpScreen() {
       if (error) throw error;
 
       if (data.user) {
+        // Welcome notification (in-app + the user's chosen channels).
+        notify({
+          userId: data.user.id,
+          category: 'account',
+          type: 'welcome',
+          title: `Welcome to Sendy${form.fullName ? ', ' + form.fullName.split(' ')[0] : ''}! 👋`,
+          body: isDriver
+            ? 'Complete your driver profile to start earning.'
+            : 'Post your first errand and get it delivered fast.',
+          force: ['in_app'],
+        });
+
         if (role === 'driver') {
           router.replace('/(auth)/driver-docs');
         } else {
@@ -159,13 +172,13 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1, backgroundColor: colors.sage },
   container: { padding: spacing.xl, paddingBottom: spacing.xxxl },
   back: { marginBottom: spacing.lg, alignSelf: 'flex-start' },
   header: { alignItems: 'center', marginBottom: spacing.xl },
   logoMark: { marginBottom: spacing.md },
-  title: { fontSize: fontSize.xxl, fontWeight: '800', color: colors.text, marginBottom: spacing.xs },
-  subtitle: { fontSize: fontSize.base, color: colors.textSecondary },
+  title: { fontSize: fontSize.xxxl, fontFamily: fonts.displayBold, color: colors.ink, marginBottom: spacing.xs },
+  subtitle: { fontSize: fontSize.base, fontFamily: fonts.body, color: colors.textSecondary },
   form: { gap: spacing.xs },
   button: { marginTop: spacing.md },
   signInRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: spacing.lg },

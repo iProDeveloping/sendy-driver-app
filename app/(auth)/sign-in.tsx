@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/authStore';
-import { colors, spacing, fontSize } from '@/constants/theme';
+import { colors, spacing, fontSize, fonts } from '@/constants/theme';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -123,13 +123,13 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1, backgroundColor: colors.sage },
   container: { padding: spacing.xl, paddingBottom: spacing.xxxl },
   back: { marginBottom: spacing.lg, alignSelf: 'flex-start' },
   header: { alignItems: 'center', marginBottom: spacing.xl },
   logoMark: { marginBottom: spacing.md },
-  title: { fontSize: fontSize.xxl, fontWeight: '800', color: colors.text, marginBottom: spacing.xs },
-  subtitle: { fontSize: fontSize.base, color: colors.textSecondary },
+  title: { fontSize: fontSize.xxxl, fontFamily: fonts.displayBold, color: colors.ink, marginBottom: spacing.xs },
+  subtitle: { fontSize: fontSize.base, fontFamily: fonts.body, color: colors.textSecondary },
   form: {},
   forgot: { alignSelf: 'flex-end', marginBottom: spacing.md },
   forgotText: { fontSize: fontSize.sm, color: colors.primary, fontWeight: '600' },

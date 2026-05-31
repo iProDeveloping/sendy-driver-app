@@ -5,7 +5,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+import {
+  SpaceGrotesk_400Regular,
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
+} from '@expo-google-fonts/space-grotesk';
 import { useAuthListener } from '@/hooks/useAuth';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useAuthStore } from '@/stores/authStore';
 import { WelcomeSplash } from '@/components/ui/WelcomeSplash';
 import { colors } from '@/constants/theme';
@@ -22,6 +30,7 @@ function AuthGate() {
   const { session, profile, driverProfile, loading } = useAuthStore();
 
   useAuthListener();
+  usePushNotifications(session?.user?.id);
 
   useEffect(() => {
     console.log('[gate]', {
@@ -77,6 +86,18 @@ function AuthGate() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Fredoka_500Medium,
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
+    SpaceGrotesk_400Regular,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+  });
+
+  if (!fontsLoaded) return <WelcomeSplash />;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
@@ -93,6 +114,7 @@ export default function RootLayout() {
             <Stack.Screen name="driver/[driverId]" />
             <Stack.Screen name="errand/[errandId]" />
             <Stack.Screen name="notifications" />
+            <Stack.Screen name="settings/notifications" />
             <Stack.Screen name="review/[deliveryId]" options={{ presentation: 'modal' }} />
           </Stack>
         </QueryClientProvider>

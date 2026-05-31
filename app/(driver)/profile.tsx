@@ -8,6 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Avatar } from '@/components/ui/Avatar';
@@ -21,6 +22,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { VEHICLE_TYPES, colors, spacing, fontSize, radius, shadow } from '@/constants/theme';
 
 export default function DriverProfileScreen() {
+  const router = useRouter();
   const { profile, driverProfile, signOut } = useAuthStore();
 
   const { data: reviews = [] } = useQuery({
@@ -93,7 +95,8 @@ export default function DriverProfileScreen() {
         <Card style={styles.menuCard} padded={false}>
           {[
             { icon: 'document-text-outline', label: 'Update Documents', onPress: () => {} },
-            { icon: 'notifications-outline', label: 'Notifications', onPress: () => {} },
+            { icon: 'notifications-outline', label: 'Notifications', onPress: () => router.push('/notifications' as any) },
+            { icon: 'options-outline', label: 'Notification Settings', onPress: () => router.push('/settings/notifications' as any) },
             { icon: 'help-circle-outline', label: 'Help & Support', onPress: () => {} },
           ].map((item, i, arr) => (
             <TouchableOpacity

@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
-import { colors, spacing, radius, fontSize, shadow } from '@/constants/theme';
+import { colors, spacing, radius, fontSize, shadow, fonts } from '@/constants/theme';
 
 const ROLES = [
   {
@@ -77,12 +77,12 @@ export default function RoleSelectScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1, backgroundColor: colors.sage },
   container: { flex: 1, padding: spacing.xl, justifyContent: 'center' },
   logo: { alignItems: 'center', marginBottom: spacing.xxxl },
   logoMark: { marginBottom: spacing.md },
-  brand: { fontSize: 36, fontWeight: '800', color: colors.text, letterSpacing: -1 },
-  tagline: { fontSize: fontSize.base, color: colors.textSecondary, marginTop: spacing.xs },
+  brand: { fontSize: 42, fontFamily: fonts.displayBold, color: colors.primary, letterSpacing: 0.5 },
+  tagline: { fontSize: fontSize.base, fontFamily: fonts.body, color: colors.ink, marginTop: spacing.xs },
   cards: { gap: spacing.md, marginBottom: spacing.xxxl },
   card: {
     backgroundColor: colors.white,

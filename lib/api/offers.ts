@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { notify } from '@/lib/api/notifications';
 import type { CreateOfferInput, ErrandOffer } from '@/types';
 
 export async function createOffer(input: CreateOfferInput): Promise<ErrandOffer> {
@@ -12,6 +13,24 @@ export async function createOffer(input: CreateOfferInput): Promise<ErrandOffer>
     .single();
 
   if (error) throw error;
+
+  // Notify the errand owner that a new offer arrived.
+  const { data: errand } = await supabase
+    .from('errands')
+    .select('user_id, title')
+    .eq('id', input.errand_id)
+    .single();
+  if (errand?.user_id) {
+    notify({
+      userId: errand.user_id,
+      category: 'offers',
+      type: 'offer_received',
+      title: 'New offer on your errand',
+      body: `A driver offered $${input.proposed_price} for "${errand.title}".`,
+      data: { errandId: input.errand_id },
+    });
+  }
+
   return data as ErrandOffer;
 }
 
@@ -92,15 +111,42 @@ export async function acceptOffer(offerId: string, errandId: string): Promise<vo
     type: 'payment',
     status: 'pending',
   });
+
+  // Notify the winning driver.
+  notify({
+    userId: offer.driver_id,
+    category: 'offer_updates',
+    type: 'offer_accepted',
+    title: 'Your offer was accepted! 🎉',
+    body: "You've been assigned this delivery. Tap to get started.",
+    data: { errandId },
+  });
 }
 
 export async function rejectOffer(offerId: string): Promise<void> {
+  const { data: offer } = await supabase
+    .from('errand_offers')
+    .select('driver_id, errand_id')
+    .eq('id', offerId)
+    .single();
+
   const { error } = await supabase
     .from('errand_offers')
     .update({ status: 'rejected', updated_at: new Date().toISOString() })
     .eq('id', offerId);
 
   if (error) throw error;
+
+  if (offer?.driver_id) {
+    notify({
+      userId: offer.driver_id,
+      category: 'offer_updates',
+      type: 'offer_rejected',
+      title: 'Offer not selected',
+      body: "Your offer wasn't chosen this time — keep bidding!",
+      data: { errandId: offer.errand_id },
+    });
+  }
 }
 
 export async function withdrawOffer(offerId: string): Promise<void> {

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { colors, spacing, fontSize, shadow } from '@/constants/theme';
+import { colors, spacing, fontSize, shadow, fonts } from '@/constants/theme';
 
 interface ScreenHeaderProps {
   title: string;
@@ -55,12 +55,13 @@ const styles = StyleSheet.create({
   backBtn: { padding: spacing.xs },
   rightBtn: { padding: spacing.xs },
   title: {
-    fontSize: fontSize.md,
-    fontWeight: '700',
-    color: colors.text,
+    fontSize: fontSize.lg,
+    fontFamily: fonts.display,
+    color: colors.ink,
   },
   subtitle: {
     fontSize: fontSize.xs,
+    fontFamily: fonts.body,
     color: colors.textSecondary,
     marginTop: 2,
   },

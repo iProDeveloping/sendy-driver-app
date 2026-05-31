@@ -189,6 +189,29 @@ export interface AppNotification {
   created_at: string;
 }
 
+export type NotificationCategory =
+  | 'offers'
+  | 'offer_updates'
+  | 'delivery_updates'
+  | 'messages'
+  | 'verification'
+  | 'payments'
+  | 'account'
+  | 'marketing';
+
+export type NotificationChannel = 'in_app' | 'push' | 'sms' | 'email';
+
+export type NotificationChannelMap = Record<NotificationChannel, boolean>;
+
+export interface NotificationPreferences {
+  user_id: string;
+  channels: Record<NotificationCategory, NotificationChannelMap>;
+  push_enabled: boolean;
+  sms_enabled: boolean;
+  email_enabled: boolean;
+  updated_at: string;
+}
+
 export interface Message {
   id: string;
   delivery_id: string;

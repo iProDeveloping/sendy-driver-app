@@ -7,7 +7,7 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { colors, radius, spacing, fontSize } from '@/constants/theme';
+import { colors, radius, spacing, fontSize, fonts } from '@/constants/theme';
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   text: {
-    fontWeight: '600',
+    fontFamily: fonts.bodySemibold,
   },
   text_primary: { color: colors.white },
   text_secondary: { color: colors.white },

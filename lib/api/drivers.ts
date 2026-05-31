@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { notify } from '@/lib/api/notifications';
 import type { DriverProfile, VerificationStatus } from '@/types';
 
 export async function fetchDriverProfile(driverId: string): Promise<DriverProfile | null> {
@@ -90,6 +91,25 @@ export async function adminUpdateDriverVerification(
       .from('profiles')
       .update({ role: 'driver' })
       .eq('id', driverId);
+  }
+
+  // Notify the driver of the verification result.
+  if (status === 'verified') {
+    notify({
+      userId: driverId,
+      category: 'verification',
+      type: 'verification_approved',
+      title: "You're verified! ✅",
+      body: 'Your driver account is approved. Start accepting jobs now!',
+    });
+  } else if (status === 'rejected') {
+    notify({
+      userId: driverId,
+      category: 'verification',
+      type: 'verification_rejected',
+      title: 'Verification needs attention',
+      body: reason ? `Reason: ${reason}` : 'Please review and resubmit your documents.',
+    });
   }
 }
 

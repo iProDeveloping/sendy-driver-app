@@ -1,5 +1,18 @@
 import { supabase } from '@/lib/supabase';
+import { notify } from '@/lib/api/notifications';
 import type { Delivery, DeliveryStatus } from '@/types';
+
+const DELIVERY_STATUS_MESSAGES: Partial<Record<DeliveryStatus, { title: string; body: string }>> = {
+  accepted: { title: 'Driver assigned', body: 'A driver is on the way to pick up your package.' },
+  driver_heading_to_pickup: { title: 'Driver heading to pickup', body: 'Your driver is en route to the pickup.' },
+  arrived_at_pickup: { title: 'Driver at pickup', body: 'Your driver has arrived at the pickup location.' },
+  picked_up: { title: 'Package picked up', body: 'Your package is now with the driver.' },
+  in_transit: { title: 'On the way', body: 'Your package is on the way to its destination.' },
+  arrived_at_dropoff: { title: 'Driver arrived', body: 'Your driver has arrived at the dropoff.' },
+  delivered: { title: 'Delivered ✅', body: 'Your package has been delivered.' },
+  cancelled: { title: 'Delivery cancelled', body: 'This delivery was cancelled.' },
+  failed: { title: 'Delivery failed', body: 'This delivery could not be completed.' },
+};
 
 export async function fetchActiveDelivery(userId: string, role: 'user' | 'driver'): Promise<Delivery | null> {
   const column = role === 'user' ? 'user_id' : 'driver_id';
@@ -85,24 +98,46 @@ export async function updateDeliveryStatus(
 
   if (error) throw error;
 
-  // If delivered, update errand status + transaction
-  if (status === 'delivered') {
-    const { data: delivery } = await supabase
-      .from('deliveries')
-      .select('errand_id')
-      .eq('id', deliveryId)
-      .single();
+  const { data: delivery } = await supabase
+    .from('deliveries')
+    .select('user_id, driver_id, errand_id')
+    .eq('id', deliveryId)
+    .single();
 
-    if (delivery) {
-      await supabase
-        .from('errands')
-        .update({ status: 'completed', updated_at: new Date().toISOString() })
-        .eq('id', delivery.errand_id);
+  // Notify the customer about the new status.
+  const msg = DELIVERY_STATUS_MESSAGES[status];
+  if (delivery?.user_id && msg) {
+    notify({
+      userId: delivery.user_id,
+      category: 'delivery_updates',
+      type: 'delivery_update',
+      title: msg.title,
+      body: msg.body,
+      data: { deliveryId, errandId: delivery.errand_id },
+    });
+  }
 
-      await supabase
-        .from('transactions')
-        .update({ status: 'completed', updated_at: new Date().toISOString() })
-        .eq('errand_id', delivery.errand_id);
+  // If delivered, complete errand + transaction and notify the driver.
+  if (status === 'delivered' && delivery?.errand_id) {
+    await supabase
+      .from('errands')
+      .update({ status: 'completed', updated_at: new Date().toISOString() })
+      .eq('id', delivery.errand_id);
+
+    await supabase
+      .from('transactions')
+      .update({ status: 'completed', updated_at: new Date().toISOString() })
+      .eq('errand_id', delivery.errand_id);
+
+    if (delivery.driver_id) {
+      notify({
+        userId: delivery.driver_id,
+        category: 'payments',
+        type: 'payment',
+        title: 'Delivery complete 🎉',
+        body: 'Nice work! Your earnings have been recorded.',
+        data: { deliveryId },
+      });
     }
   }
 }

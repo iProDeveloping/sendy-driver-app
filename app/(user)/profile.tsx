@@ -83,6 +83,7 @@ export default function UserProfileScreen() {
           {[
             { icon: 'cube-outline', label: 'Errand History', onPress: () => router.push('/(user)/errands') },
             { icon: 'notifications-outline', label: 'Notifications', onPress: () => router.push('/notifications' as any) },
+            { icon: 'options-outline', label: 'Notification Settings', onPress: () => router.push('/settings/notifications' as any) },
             { icon: 'help-circle-outline', label: 'Help & Support', onPress: () => {} },
             { icon: 'shield-checkmark-outline', label: 'Privacy & Terms', onPress: () => {} },
           ].map((item, i, arr) => (

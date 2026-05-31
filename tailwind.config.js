@@ -19,9 +19,11 @@ module.exports = {
         },
         sendy: {
           orange: '#D96727',
-          green: '#398040',
+          green: '#2E6B4F',
           sage: '#D8E6D3',
+          sand: '#F1E7C6',
           cream: '#F5EFE6',
+          ink: '#16231B',
           dark: '#1A1A1A',
         },
       },

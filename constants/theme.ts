@@ -1,13 +1,19 @@
 // Sendy brand colors
 export const colors = {
   // Brand primaries
-  primary: '#D96727',       // Sendy orange
+  primary: '#D96727',       // Sendy orange (wordmark / mascot)
   primaryDark: '#B5531E',   // darker orange
-  primaryLight: '#FFE4CC',  // light orange tint
+  primaryLight: '#FBE3CE',  // soft orange tint
 
-  // Driver / green theme
-  accent: '#398040',        // Sendy forest green
-  accentLight: '#D8E6D3',   // sage green (website secondary bg)
+  // Brand surfaces (sampled from the logo + ad set)
+  sage: '#D8E6D3',          // sage mint — the dominant brand background
+  sageDark: '#C2D6BC',      // deeper sage for borders / sections
+  sand: '#F1E7C6',          // pale cream-yellow — headline accent
+  ink: '#16231B',           // green-black — outlines / "LOGISTICS" wordmark
+
+  // Driver / green theme (brand-aligned evergreen, not the old forest green)
+  accent: '#2E6B4F',        // deep evergreen
+  accentLight: '#D8E6D3',   // sage green
 
   // Semantic
   success: '#398040',
@@ -49,6 +55,18 @@ export const colors = {
     background: '#FFFFFF',
     border: '#C5D4C0',
   },
+};
+
+// Brand typography. Display = chunky rounded retro (Fredoka), Body = geometric
+// sans with stadium O's (Space Grotesk) — mirrors the "Sendy" + "LOGISTICS" lockup.
+export const fonts = {
+  display: 'Fredoka_600SemiBold',
+  displayBold: 'Fredoka_700Bold',
+  displayMedium: 'Fredoka_500Medium',
+  body: 'SpaceGrotesk_400Regular',
+  bodyMedium: 'SpaceGrotesk_500Medium',
+  bodySemibold: 'SpaceGrotesk_600SemiBold',
+  bodyBold: 'SpaceGrotesk_700Bold',
 };
 
 export const spacing = {
