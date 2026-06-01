@@ -13,6 +13,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { createErrand } from '@/lib/api/errands';
 import { useQueryClient } from '@tanstack/react-query';
@@ -38,8 +39,12 @@ export default function PostErrandScreen() {
     description: '',
     pickupAddress: '',
     pickupUnit: '',
+    pickupLat: undefined as number | undefined,
+    pickupLng: undefined as number | undefined,
     deliveryAddress: '',
     deliveryUnit: '',
+    deliveryLat: undefined as number | undefined,
+    deliveryLng: undefined as number | undefined,
     packageSize: 'medium' as PackageSize,
     suggestedPrice: '',
     specialInstructions: '',
@@ -61,8 +66,12 @@ export default function PostErrandScreen() {
     category: form.category,
     pickup_address: form.pickupAddress,
     pickup_unit: form.pickupUnit || undefined,
+    pickup_lat: form.pickupLat,
+    pickup_lng: form.pickupLng,
     delivery_address: form.deliveryAddress,
     delivery_unit: form.deliveryUnit || undefined,
+    delivery_lat: form.deliveryLat,
+    delivery_lng: form.deliveryLng,
     package_size: form.packageSize,
     suggested_price: form.suggestedPrice ? parseFloat(form.suggestedPrice) : undefined,
     special_instructions: form.specialInstructions || undefined,
@@ -151,12 +160,13 @@ export default function PostErrandScreen() {
         {step === 1 && (
           <View>
             <Text style={styles.stepTitle}>Pickup & Delivery</Text>
-            <Input
+            <AddressAutocomplete
               label="Pickup Address *"
               placeholder="123 Main St, New York, NY"
               value={form.pickupAddress}
-              onChangeText={(v) => update('pickupAddress', v)}
               leftIcon="radio-button-on"
+              onChangeText={(v) => setForm((f) => ({ ...f, pickupAddress: v, pickupLat: undefined, pickupLng: undefined }))}
+              onSelect={({ address, lat, lng }) => setForm((f) => ({ ...f, pickupAddress: address, pickupLat: lat, pickupLng: lng }))}
             />
             <Input
               label="Pickup Unit / Floor (optional)"
@@ -165,12 +175,13 @@ export default function PostErrandScreen() {
               onChangeText={(v) => update('pickupUnit', v)}
               leftIcon="home-outline"
             />
-            <Input
+            <AddressAutocomplete
               label="Delivery Address *"
               placeholder="456 Park Ave, New York, NY"
               value={form.deliveryAddress}
-              onChangeText={(v) => update('deliveryAddress', v)}
               leftIcon="location"
+              onChangeText={(v) => setForm((f) => ({ ...f, deliveryAddress: v, deliveryLat: undefined, deliveryLng: undefined }))}
+              onSelect={({ address, lat, lng }) => setForm((f) => ({ ...f, deliveryAddress: address, deliveryLat: lat, deliveryLng: lng }))}
             />
             <Input
               label="Delivery Unit / Floor (optional)"
