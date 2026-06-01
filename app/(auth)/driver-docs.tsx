@@ -5,9 +5,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   Image,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -49,11 +49,11 @@ export default function DriverDocsScreen() {
 
   const handleSubmit = async () => {
     if (!licensePhoto) {
-      Alert.alert('Required', 'Please upload your driver\'s license');
+      showAlert('Required', 'Please upload your driver\'s license');
       return;
     }
     if (!licensePlate) {
-      Alert.alert('Required', 'Please enter your license plate');
+      showAlert('Required', 'Please enter your license plate');
       return;
     }
     setLoading(true);
@@ -97,11 +97,11 @@ export default function DriverDocsScreen() {
       });
 
       await loadProfile(userId);
-      Alert.alert('Submitted!', 'Your application is under review. We\'ll notify you within 24 hours.', [
+      showAlert('Submitted!', 'Your application is under review. We\'ll notify you within 24 hours.', [
         { text: 'OK' }
       ]);
     } catch (err: any) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message);
     } finally {
       setLoading(false);
     }

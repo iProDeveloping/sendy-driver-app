@@ -70,7 +70,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#F5EFE6"
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "updates": {
       "url": "https://u.expo.dev/72702166-e42d-44a5-85b4-17aa1ba480be",

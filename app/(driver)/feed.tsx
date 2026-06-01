@@ -7,8 +7,8 @@ import {
   TouchableOpacity,
   Switch,
   RefreshControl,
-  Alert,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -39,7 +39,7 @@ export default function DriverFeedScreen() {
   const availabilityMutation = useMutation({
     mutationFn: updateDriverAvailability,
     onSuccess: () => loadProfile(profile!.id),
-    onError: (err: any) => Alert.alert('Error', err.message),
+    onError: (err: any) => showAlert('Error', err.message),
   });
 
   const isAvailable = driverProfile?.is_available ?? false;

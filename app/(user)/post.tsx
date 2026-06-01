@@ -5,9 +5,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   TextInput,
 } from 'react-native';
+import { showAlert, showToast } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,8 +16,10 @@ import { Input } from '@/components/ui/Input';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { createErrand } from '@/lib/api/errands';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAuthStore } from '@/stores/authStore';
+import { useGuestStore } from '@/stores/guestStore';
 import { ERRAND_CATEGORIES, PACKAGE_SIZES, colors, spacing, radius, fontSize } from '@/constants/theme';
-import type { ErrandCategory, PackageSize } from '@/types';
+import type { ErrandCategory, PackageSize, CreateErrandInput } from '@/types';
 
 const STEPS = ['Category', 'Route', 'Details', 'Pricing'];
 
@@ -25,6 +27,8 @@ export default function PostErrandScreen() {
   const router = useRouter();
   const { category: initCategory } = useLocalSearchParams<{ category?: ErrandCategory }>();
   const queryClient = useQueryClient();
+  const { session } = useAuthStore();
+  const { setPendingErrand } = useGuestStore();
 
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -51,27 +55,46 @@ export default function PostErrandScreen() {
     return true;
   };
 
+  const buildInput = (): CreateErrandInput => ({
+    title: form.title,
+    description: form.description || undefined,
+    category: form.category,
+    pickup_address: form.pickupAddress,
+    pickup_unit: form.pickupUnit || undefined,
+    delivery_address: form.deliveryAddress,
+    delivery_unit: form.deliveryUnit || undefined,
+    package_size: form.packageSize,
+    suggested_price: form.suggestedPrice ? parseFloat(form.suggestedPrice) : undefined,
+    special_instructions: form.specialInstructions || undefined,
+  });
+
   const handlePost = async () => {
+    const input = buildInput();
+
+    // Guests can build the whole errand; confirming requires an account. Stash
+    // the draft and send them to sign-in — it auto-posts once they're in.
+    if (!session) {
+      setPendingErrand(input);
+      showAlert(
+        'Almost there!',
+        'Create an account or sign in to confirm and post your errand. We saved your details.',
+        [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Sign in to confirm', onPress: () => router.push('/(auth)/role-select') },
+        ],
+        { icon: 'lock-closed', tone: 'default' }
+      );
+      return;
+    }
+
     setLoading(true);
     try {
-      await createErrand({
-        title: form.title,
-        description: form.description || undefined,
-        category: form.category,
-        pickup_address: form.pickupAddress,
-        pickup_unit: form.pickupUnit || undefined,
-        delivery_address: form.deliveryAddress,
-        delivery_unit: form.deliveryUnit || undefined,
-        package_size: form.packageSize,
-        suggested_price: form.suggestedPrice ? parseFloat(form.suggestedPrice) : undefined,
-        special_instructions: form.specialInstructions || undefined,
-      });
+      await createErrand(input);
       queryClient.invalidateQueries({ queryKey: ['user-errands'] });
-      Alert.alert('Posted!', 'Your errand is live. Drivers will send you offers soon.', [
-        { text: 'View Errands', onPress: () => router.replace('/(user)/errands') },
-      ]);
+      showToast('Errand posted! Drivers will send offers soon.', 'success');
+      router.replace('/(user)/errands');
     } catch (err: any) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message, undefined, { tone: 'error' });
     } finally {
       setLoading(false);
     }

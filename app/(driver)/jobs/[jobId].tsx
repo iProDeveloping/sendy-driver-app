@@ -5,9 +5,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   Image,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -69,7 +69,7 @@ export default function JobDetailScreen() {
       refetch();
       queryClient.invalidateQueries({ queryKey: ['driver-active-delivery'] });
     },
-    onError: (err: any) => Alert.alert('Error', err.message),
+    onError: (err: any) => showAlert('Error', err.message),
   });
 
   const handleProgressStatus = async () => {
@@ -80,7 +80,7 @@ export default function JobDetailScreen() {
     if (nextStatus === 'delivered') {
       const photo = await ImagePicker.launchCameraAsync({ quality: 0.7 }).catch(() => null);
       const photoUri = !photo?.canceled ? photo?.assets?.[0]?.uri : undefined;
-      Alert.alert('Confirm Delivery', 'Mark this delivery as completed?', [
+      showAlert('Confirm Delivery', 'Mark this delivery as completed?', [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Confirm Delivered',

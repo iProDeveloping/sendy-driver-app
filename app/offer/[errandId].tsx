@@ -4,9 +4,9 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Alert,
   TouchableOpacity,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -42,16 +42,16 @@ export default function MakeOfferScreen() {
     mutationFn: createOffer,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['open-errands'] });
-      Alert.alert('Offer Sent!', 'The customer will be notified of your offer.', [
+      showAlert('Offer Sent!', 'The customer will be notified of your offer.', [
         { text: 'OK', onPress: () => router.back() },
       ]);
     },
-    onError: (err: any) => Alert.alert('Error', err.message),
+    onError: (err: any) => showAlert('Error', err.message),
   });
 
   const handleSubmit = () => {
     if (!price || parseFloat(price) <= 0) {
-      Alert.alert('Invalid Price', 'Please enter a valid price');
+      showAlert('Invalid Price', 'Please enter a valid price');
       return;
     }
     offerMutation.mutate({

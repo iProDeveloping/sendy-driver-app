@@ -4,15 +4,16 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Alert,
   TouchableOpacity,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
+import { SocialAuthButtons } from '@/components/ui/SocialAuthButtons';
 import { supabase } from '@/lib/supabase';
 import { notify } from '@/lib/api/notifications';
 import { colors, spacing, fontSize, fonts } from '@/constants/theme';
@@ -75,7 +76,7 @@ export default function SignUpScreen() {
         }
       }
     } catch (err: any) {
-      Alert.alert('Sign Up Failed', err.message);
+      showAlert('Sign Up Failed', err.message);
     } finally {
       setLoading(false);
     }
@@ -86,7 +87,7 @@ export default function SignUpScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <TouchableOpacity onPress={() => router.back()} style={styles.back}>
+        <TouchableOpacity onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/role-select'))} style={styles.back}>
           <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
 
@@ -156,6 +157,8 @@ export default function SignUpScreen() {
             style={styles.button}
             variant={isDriver ? 'secondary' : 'primary'}
           />
+
+          {!isDriver && <SocialAuthButtons />}
 
           <View style={styles.signInRow}>
             <Text style={styles.signInText}>Already have an account? </Text>

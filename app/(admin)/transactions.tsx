@@ -6,10 +6,10 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  Alert,
   Modal,
   ScrollView,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -52,7 +52,7 @@ export default function AdminTransactionsScreen() {
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
       setSelected(null);
     },
-    onError: (err: any) => Alert.alert('Error', err.message),
+    onError: (err: any) => showAlert('Error', err.message),
   });
 
   const totalRevenue = transactions
@@ -182,7 +182,7 @@ export default function AdminTransactionsScreen() {
                       size="sm"
                       disabled={selected.status === s}
                       loading={updateMutation.isPending}
-                      onPress={() => Alert.alert('Confirm', `Mark as ${getStatusLabel(s)}?`, [
+                      onPress={() => showAlert('Confirm', `Mark as ${getStatusLabel(s)}?`, [
                         { text: 'Cancel', style: 'cancel' },
                         { text: 'Confirm', onPress: () => updateMutation.mutate({ id: selected.id, status: s }) },
                       ])}

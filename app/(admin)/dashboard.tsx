@@ -6,8 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
   RefreshControl,
-  Alert,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -64,7 +64,7 @@ export default function AdminDashboardScreen() {
         </View>
         <TouchableOpacity
           style={styles.signOutBtn}
-          onPress={() => Alert.alert('Sign Out', 'Sign out of admin?', [
+          onPress={() => showAlert('Sign Out', 'Sign out of admin?', [
             { text: 'Cancel', style: 'cancel' },
             { text: 'Sign Out', style: 'destructive', onPress: signOut },
           ])}

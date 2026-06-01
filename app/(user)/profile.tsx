@@ -5,13 +5,14 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { RatingStars } from '@/components/ui/RatingStars';
 import { ReviewCard } from '@/components/profile/ReviewCard';
@@ -23,7 +24,7 @@ import { colors, spacing, fontSize, radius, shadow } from '@/constants/theme';
 
 export default function UserProfileScreen() {
   const router = useRouter();
-  const { profile, signOut } = useAuthStore();
+  const { profile, session, signOut } = useAuthStore();
 
   const { data: history = [] } = useQuery({
     queryKey: ['delivery-history', profile?.id],
@@ -42,11 +43,29 @@ export default function UserProfileScreen() {
     : 0;
 
   const handleSignOut = () => {
-    Alert.alert('Sign Out', 'Are you sure?', [
+    showAlert('Sign Out', 'Are you sure?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign Out', style: 'destructive', onPress: signOut },
     ]);
   };
+
+  // Guest (no account yet): invite them to sign in rather than spin forever.
+  if (!session) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.guestWrap}>
+          <View style={styles.guestIcon}>
+            <Ionicons name="person-circle-outline" size={56} color={colors.primary} />
+          </View>
+          <Text style={styles.guestTitle}>You're browsing as a guest</Text>
+          <Text style={styles.guestText}>
+            Create an account to track your errands, chat with drivers, and manage notifications.
+          </Text>
+          <Button title="Sign In or Create Account" onPress={() => router.push('/(auth)/role-select')} fullWidth style={{ marginTop: spacing.lg }} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (!profile) return <LoadingSpinner fullScreen />;
 
@@ -118,6 +137,10 @@ export default function UserProfileScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
+  guestWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+  guestIcon: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+  guestTitle: { fontSize: fontSize.xl, fontWeight: '800', color: colors.text, textAlign: 'center', marginBottom: spacing.sm },
+  guestText: { fontSize: fontSize.base, color: colors.textSecondary, textAlign: 'center', lineHeight: 21 },
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxxl },
   profileHeader: { alignItems: 'center', marginBottom: spacing.xl, paddingVertical: spacing.xl },
   name: { fontSize: fontSize.xxl, fontWeight: '800', color: colors.text, marginTop: spacing.md },

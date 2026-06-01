@@ -5,8 +5,8 @@ import {
   StyleSheet,
   ScrollView,
   TextInput,
-  Alert,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -44,11 +44,11 @@ export default function ReviewScreen() {
     mutationFn: createReview,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['delivery-history'] });
-      Alert.alert('Review Submitted', 'Thank you for your feedback!', [
+      showAlert('Review Submitted', 'Thank you for your feedback!', [
         { text: 'OK', onPress: () => router.back() },
       ]);
     },
-    onError: (err: any) => Alert.alert('Error', err.message),
+    onError: (err: any) => showAlert('Error', err.message),
   });
 
   if (isPending || !delivery) return <LoadingSpinner fullScreen />;
@@ -59,7 +59,7 @@ export default function ReviewScreen() {
 
   const handleSubmit = () => {
     if (!rating) {
-      Alert.alert('Required', 'Please select a rating');
+      showAlert('Required', 'Please select a rating');
       return;
     }
     reviewMutation.mutate({

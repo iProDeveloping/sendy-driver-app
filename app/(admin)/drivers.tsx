@@ -6,12 +6,12 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  Alert,
   Modal,
   ScrollView,
   Image,
   TextInput,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -52,7 +52,7 @@ export default function AdminDriversScreen() {
       setSelected(null);
       setRejectionReason('');
     },
-    onError: (err: any) => Alert.alert('Error', err.message),
+    onError: (err: any) => showAlert('Error', err.message),
   });
 
   const vehicle = (dp: DriverProfile | null | undefined) =>
@@ -178,7 +178,7 @@ export default function AdminDriversScreen() {
                     variant="primary"
                     fullWidth
                     loading={verifyMutation.isPending}
-                    onPress={() => Alert.alert('Approve', `Approve ${selected?.profile?.full_name}?`, [
+                    onPress={() => showAlert('Approve', `Approve ${selected?.profile?.full_name}?`, [
                       { text: 'Cancel', style: 'cancel' },
                       { text: 'Approve', onPress: () => verifyMutation.mutate({ id: selected!.id, status: 'verified' }) },
                     ])}
@@ -204,10 +204,10 @@ export default function AdminDriversScreen() {
                     loading={verifyMutation.isPending}
                     onPress={() => {
                       if (!rejectionReason.trim()) {
-                        Alert.alert('Required', 'Please enter a rejection reason');
+                        showAlert('Required', 'Please enter a rejection reason');
                         return;
                       }
-                      Alert.alert('Reject', `Reject ${selected?.profile?.full_name}?`, [
+                      showAlert('Reject', `Reject ${selected?.profile?.full_name}?`, [
                         { text: 'Cancel', style: 'cancel' },
                         { text: 'Reject', style: 'destructive', onPress: () => verifyMutation.mutate({ id: selected!.id, status: 'rejected', reason: rejectionReason }) },
                       ]);

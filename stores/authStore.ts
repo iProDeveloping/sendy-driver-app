@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Session } from '@supabase/supabase-js';
 import type { Profile, DriverProfile, UserRole } from '@/types';
 import { supabase } from '@/lib/supabase';
+import { useGuestStore } from '@/stores/guestStore';
 
 interface AuthState {
   session: Session | null;
@@ -102,6 +103,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signOut: async () => {
     const { error } = await supabase.auth.signOut();
     if (error) console.error('[auth] signOut failed:', error);
+    useGuestStore.getState().clear();
     set({ session: null, profile: null, driverProfile: null, authError: null });
   },
 }));

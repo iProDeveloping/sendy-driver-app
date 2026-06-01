@@ -5,8 +5,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -42,7 +42,7 @@ export default function ErrandDetailScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['errand', errandId] });
       queryClient.invalidateQueries({ queryKey: ['user-errands'] });
-      Alert.alert('Offer Accepted!', 'The driver has been notified. Track your delivery in the Tracking tab.');
+      showAlert('Offer Accepted!', 'The driver has been notified. Track your delivery in the Tracking tab.');
     },
   });
 
@@ -55,7 +55,8 @@ export default function ErrandDetailScreen() {
     mutationFn: () => cancelErrand(errandId!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-errands'] });
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace('/(user)/errands');
     },
   });
 
@@ -72,7 +73,7 @@ export default function ErrandDetailScreen() {
         showBack
         rightAction={canCancel ? {
           icon: 'trash-outline',
-          onPress: () => Alert.alert('Cancel Errand', 'Cancel this errand?', [
+          onPress: () => showAlert('Cancel Errand', 'Cancel this errand?', [
             { text: 'No', style: 'cancel' },
             { text: 'Yes, Cancel', style: 'destructive', onPress: () => cancelMutation.mutate() },
           ]),

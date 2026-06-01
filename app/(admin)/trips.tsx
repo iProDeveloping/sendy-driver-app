@@ -6,10 +6,10 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  Alert,
   Modal,
   ScrollView,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -46,7 +46,7 @@ export default function AdminTripsScreen() {
       setSelected(null);
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
     },
-    onError: (err: any) => Alert.alert('Error', err.message),
+    onError: (err: any) => showAlert('Error', err.message),
   });
 
   const cancelErrandMutation = useMutation({
@@ -177,7 +177,7 @@ export default function AdminTripsScreen() {
                       title={getStatusLabel(s)}
                       variant={s === 'delivered' ? 'primary' : s === 'cancelled' ? 'outline' : 'danger'}
                       size="sm"
-                      onPress={() => Alert.alert('Confirm', `Mark as ${getStatusLabel(s)}?`, [
+                      onPress={() => showAlert('Confirm', `Mark as ${getStatusLabel(s)}?`, [
                         { text: 'Cancel', style: 'cancel' },
                         { text: 'Confirm', onPress: () => updateDeliveryMutation.mutate({ id: (selected as Delivery).id, status: s }) },
                       ])}

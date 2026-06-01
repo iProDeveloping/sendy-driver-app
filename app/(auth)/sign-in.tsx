@@ -4,15 +4,16 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Alert,
   TouchableOpacity,
 } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
+import { SocialAuthButtons } from '@/components/ui/SocialAuthButtons';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/authStore';
 import { colors, spacing, fontSize, fonts } from '@/constants/theme';
@@ -28,14 +29,14 @@ export default function SignInScreen() {
   // RLS, network). Those surface via authError instead of the call below.
   useEffect(() => {
     if (authError) {
-      Alert.alert('Sign In Problem', authError);
+      showAlert('Sign In Problem', authError);
       setAuthError(null);
     }
   }, [authError]);
 
   const handleSignIn = async () => {
     if (!email.trim() || !password) {
-      Alert.alert('Missing Information', 'Please enter your email and password.');
+      showAlert('Missing Information', 'Please enter your email and password.');
       return;
     }
     setLoading(true);
@@ -45,13 +46,13 @@ export default function SignInScreen() {
         password,
       });
       if (error) {
-        Alert.alert('Sign In Failed', error.message);
+        showAlert('Sign In Failed', error.message);
       }
       // On success the auth listener loads the profile and AuthGate redirects;
       // any profile-load failure is reported through the authError effect above.
     } catch (e: any) {
       console.error('[auth] signIn threw:', e);
-      Alert.alert(
+      showAlert(
         'Sign In Failed',
         e?.message ?? 'Something went wrong. Check your connection and try again.'
       );
@@ -62,18 +63,18 @@ export default function SignInScreen() {
 
   const handleForgotPassword = async () => {
     if (!email) {
-      Alert.alert('Enter Email', 'Please enter your email address first');
+      showAlert('Enter Email', 'Please enter your email address first');
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email);
-    if (error) Alert.alert('Error', error.message);
-    else Alert.alert('Check your email', 'Password reset link sent!');
+    if (error) showAlert('Error', error.message);
+    else showAlert('Check your email', 'Password reset link sent!');
   };
 
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <TouchableOpacity onPress={() => router.back()} style={styles.back}>
+        <TouchableOpacity onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/role-select'))} style={styles.back}>
           <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
 
@@ -109,6 +110,8 @@ export default function SignInScreen() {
           </TouchableOpacity>
 
           <Button title="Sign In" onPress={handleSignIn} loading={loading} fullWidth style={styles.button} />
+
+          <SocialAuthButtons />
 
           <View style={styles.signUpRow}>
             <Text style={styles.signUpText}>New to Sendy? </Text>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import * as SecureStore from 'expo-secure-store';
 import { WelcomeVideo } from '@/components/ui/WelcomeVideo';
+import { useGuestStore } from '@/stores/guestStore';
+import { ONBOARDED_KEY } from '@/app/(auth)/onboarding';
 import { colors, spacing, radius, fontSize, shadow, fonts } from '@/constants/theme';
 
 const ROLES = [
@@ -33,6 +36,30 @@ const ROLES = [
 
 export default function RoleSelectScreen() {
   const router = useRouter();
+  const { setGuestMode } = useGuestStore();
+  const [ready, setReady] = useState(false);
+
+  // First launch -> show the onboarding carousel once.
+  useEffect(() => {
+    SecureStore.getItemAsync(ONBOARDED_KEY)
+      .then((seen) => {
+        if (!seen) router.replace('/(auth)/onboarding');
+        else setReady(true);
+      })
+      .catch(() => setReady(true));
+  }, []);
+
+  const onSelect = (roleId: 'user' | 'driver') => {
+    if (roleId === 'user') {
+      // Let users explore and build an errand first; sign-in happens at confirm.
+      setGuestMode(true);
+      router.replace('/(user)/home');
+    } else {
+      router.push({ pathname: '/(auth)/sign-up', params: { role: roleId } });
+    }
+  };
+
+  if (!ready) return <View style={styles.safe} />;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -50,7 +77,7 @@ export default function RoleSelectScreen() {
             <TouchableOpacity
               key={role.id}
               style={[styles.card, shadow.md]}
-              onPress={() => router.push({ pathname: '/(auth)/sign-up', params: { role: role.id } })}
+              onPress={() => onSelect(role.id)}
               activeOpacity={0.9}
             >
               <View style={[styles.iconCircle, { backgroundColor: role.bg }]}>

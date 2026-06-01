@@ -15,7 +15,12 @@ import {
 import { useAuthListener } from '@/hooks/useAuth';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useAuthStore } from '@/stores/authStore';
+import { useGuestStore } from '@/stores/guestStore';
+import { showToast, showAlert } from '@/stores/uiStore';
+import { createErrand } from '@/lib/api/errands';
 import { WelcomeSplash } from '@/components/ui/WelcomeSplash';
+import { AlertHost } from '@/components/ui/AlertHost';
+import { ToastHost } from '@/components/ui/Toast';
 import { colors } from '@/constants/theme';
 
 const queryClient = new QueryClient({
@@ -28,9 +33,23 @@ function AuthGate() {
   const router = useRouter();
   const segments = useSegments();
   const { session, profile, driverProfile, loading } = useAuthStore();
+  const { guestMode, pendingErrand, setPendingErrand } = useGuestStore();
 
   useAuthListener();
   usePushNotifications(session?.user?.id);
+
+  // After a guest signs in, auto-post the errand they built before logging in.
+  useEffect(() => {
+    if (!session || !profile || !pendingErrand) return;
+    const draft = pendingErrand;
+    setPendingErrand(null);
+    createErrand(draft)
+      .then(() => {
+        showToast('Errand posted! Drivers will send offers soon.', 'success');
+        router.replace('/(user)/errands');
+      })
+      .catch((e: any) => showAlert('Could not post errand', e?.message ?? 'Please try again.', undefined, { tone: 'error' }));
+  }, [session, profile, pendingErrand]);
 
   useEffect(() => {
     console.log('[gate]', {
@@ -46,6 +65,9 @@ function AuthGate() {
     const inAuth = segments[0] === '(auth)';
 
     if (!session) {
+      // Guests may browse and build an errand in the (user) area without an
+      // account; they're only asked to sign in at the confirm step.
+      if (guestMode && segments[0] === '(user)') return;
       if (!inAuth) router.replace('/(auth)/role-select');
       return;
     }
@@ -78,7 +100,7 @@ function AuthGate() {
     // top-level routes (notifications, chat, errand detail, etc.) alone so the
     // user isn't yanked out of them.
     if (inAuth || !segments[0]) router.replace('/(user)/home');
-  }, [session, profile, driverProfile, loading]);
+  }, [session, profile, driverProfile, loading, guestMode]);
 
   if (loading) return <WelcomeSplash />;
 
@@ -117,6 +139,8 @@ export default function RootLayout() {
             <Stack.Screen name="settings/notifications" />
             <Stack.Screen name="review/[deliveryId]" options={{ presentation: 'modal' }} />
           </Stack>
+          <AlertHost />
+          <ToastHost />
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

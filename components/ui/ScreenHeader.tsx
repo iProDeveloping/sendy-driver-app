@@ -14,11 +14,16 @@ interface ScreenHeaderProps {
 export function ScreenHeader({ title, subtitle, showBack = false, rightAction }: ScreenHeaderProps) {
   const router = useRouter();
 
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/'); // root -> AuthGate routes to the right home
+  };
+
   return (
     <View style={styles.header}>
       <View style={styles.left}>
         {showBack && (
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          <TouchableOpacity onPress={goBack} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={22} color={colors.text} />
           </TouchableOpacity>
         )}

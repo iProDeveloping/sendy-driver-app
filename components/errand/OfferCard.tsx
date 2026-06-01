@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { showAlert } from '@/stores/uiStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { format } from 'date-fns';
@@ -26,7 +27,7 @@ export function OfferCard({ offer, canAccept, onAccept, onReject, loading }: Off
   const vehicleType = VEHICLE_TYPES.find(v => v.id === driverProfile?.vehicle_type);
 
   const handleAccept = () => {
-    Alert.alert(
+    showAlert(
       'Accept Offer',
       `Accept ${driver?.full_name}'s offer of $${offer.proposed_price.toFixed(2)}?`,
       [
@@ -37,7 +38,7 @@ export function OfferCard({ offer, canAccept, onAccept, onReject, loading }: Off
   };
 
   const handleReject = () => {
-    Alert.alert(
+    showAlert(
       'Decline Offer',
       `Decline ${driver?.full_name}'s offer?`,
       [
