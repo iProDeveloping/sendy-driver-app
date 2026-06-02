@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Avatar } from '@/components/ui/Avatar';
+import { EditableAvatar } from '@/components/ui/EditableAvatar';
 import { Card } from '@/components/ui/Card';
 import { Badge, getStatusBadgeVariant, getStatusLabel } from '@/components/ui/Badge';
 import { RatingStars } from '@/components/ui/RatingStars';
@@ -47,7 +48,7 @@ export default function DriverProfileScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* Header */}
         <View style={styles.header}>
-          <Avatar uri={driverProfile?.profile_photo_url ?? profile.avatar_url} name={profile.full_name} size={88} />
+          <EditableAvatar size={88} />
           <Text style={styles.name}>{profile.full_name}</Text>
           <View style={styles.ratingRow}>
             <RatingStars rating={driverProfile?.rating_avg ?? 0} size={18} />

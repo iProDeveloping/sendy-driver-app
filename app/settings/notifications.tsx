@@ -34,21 +34,46 @@ const CHANNELS: { key: NotificationChannel; label: string; icon: string }[] = [
   { key: 'email', label: 'Email', icon: 'mail-outline' },
 ];
 
+function defaultPrefs(userId: string): NotificationPreferences {
+  const ch = (sms = false, email = false, push = true) => ({ in_app: true, push, sms, email });
+  return {
+    user_id: userId,
+    channels: {
+      offers: ch(),
+      offer_updates: ch(),
+      delivery_updates: ch(true),
+      messages: ch(),
+      verification: ch(false, true),
+      payments: ch(false, true),
+      account: ch(false, true),
+      marketing: { in_app: true, push: false, sms: false, email: false },
+    },
+    push_enabled: true,
+    sms_enabled: true,
+    email_enabled: true,
+    updated_at: new Date().toISOString(),
+  };
+}
+
 export default function NotificationSettingsScreen() {
   const { profile } = useAuthStore();
-  const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
+  // Start from sensible defaults so the screen is usable immediately even if the
+  // server row/table isn't there yet — never an infinite spinner.
+  const [prefs, setPrefs] = useState<NotificationPreferences>(() => defaultPrefs(profile?.id ?? ''));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!profile) return;
+    let active = true;
     getNotificationPreferences(profile.id)
-      .then(setPrefs)
-      .catch((e) => console.warn('[prefs] load failed', e))
-      .finally(() => setLoading(false));
+      .then((p) => { if (active && p) setPrefs({ ...defaultPrefs(profile.id), ...p, channels: { ...defaultPrefs(profile.id).channels, ...(p.channels ?? {}) } }); })
+      .catch((e) => console.warn('[prefs] load failed (using defaults):', e))
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [profile?.id]);
 
   const toggleChannel = async (category: NotificationCategory, channel: NotificationChannel, value: boolean) => {
-    if (!profile || !prefs) return;
+    if (!profile) return;
     // optimistic
     setPrefs({
       ...prefs,
@@ -68,7 +93,7 @@ export default function NotificationSettingsScreen() {
     master: 'push_enabled' | 'sms_enabled' | 'email_enabled',
     value: boolean
   ) => {
-    if (!profile || !prefs) return;
+    if (!profile) return;
     setPrefs({ ...prefs, [master]: value });
     try {
       await setMasterChannel(profile.id, master, value);
@@ -80,9 +105,7 @@ export default function NotificationSettingsScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScreenHeader title="Notifications" showBack />
-      {loading || !prefs ? (
-        <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>
-      ) : (
+      {(
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.sectionTitle}>Master switches</Text>
           <View style={styles.card}>

@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Avatar } from '@/components/ui/Avatar';
+import { EditableAvatar } from '@/components/ui/EditableAvatar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { RatingStars } from '@/components/ui/RatingStars';
@@ -74,7 +75,7 @@ export default function UserProfileScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* Profile Header */}
         <View style={styles.profileHeader}>
-          <Avatar uri={profile.avatar_url} name={profile.full_name} size={80} />
+          <EditableAvatar size={80} />
           <Text style={styles.name}>{profile.full_name ?? 'User'}</Text>
           <Text style={styles.email}>{profile.phone ?? 'No phone'}</Text>
           <View style={styles.ratingRow}>
